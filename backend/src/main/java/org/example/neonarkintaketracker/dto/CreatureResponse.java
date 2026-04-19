@@ -1,12 +1,10 @@
 package org.example.neonarkintaketracker.dto;
 
+import java.time.LocalDateTime;
+
 /**
- * DTO used for READ responses going back to the Java CLI client.
- *
- * NOTE:
- *  - We INCLUDE id and createdAt because the server/database controls them.
- *  - This is the "allowed" shape of outgoing data.
- *  - The client can see these values, but should never be able to set them.
+ * DTO for READ responses.
+ * Returns only safe, client-facing fields — never the raw entity.
  */
 public record CreatureResponse(
         Long id,
@@ -14,5 +12,8 @@ public record CreatureResponse(
         String species,
         String dangerLevel,
         String condition,
-        java.time.Instant createdAt
+        String notes,
+        HabitatResponse habitat,
+        LocalDateTime createdAt,
+        LocalDateTime removedAt
 ) {}
