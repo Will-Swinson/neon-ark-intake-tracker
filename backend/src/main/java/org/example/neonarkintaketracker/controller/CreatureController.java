@@ -1,64 +1,55 @@
 package org.example.neonarkintaketracker.controller;
 
-
 import org.example.neonarkintaketracker.dto.CreatureRequest;
 import org.example.neonarkintaketracker.dto.CreatureResponse;
-import org.example.neonarkintaketracker.entity.Creature;
+import org.example.neonarkintaketracker.dto.UpdateNameRequest;
 import org.example.neonarkintaketracker.service.CreatureService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.validation.Valid;
 import java.util.List;
-import java.util.Optional;
 
-/*
- * This controller handles incoming HTTP requests for /api/creatures
- */
 @RestController
 @RequestMapping("/api/creatures")
 public class CreatureController {
 
-  private final CreatureService service;
+    private final CreatureService service;
 
-  // Constructor-based Dependency Injection (DI)
-  public CreatureController(CreatureService service) {
-    this.service = service;
-  }
-
-  /*
-   * Map HTTP GET requests at /api/creatures to this method
-   * Example: GET http://localhost:8080/api/creatures
-   */
-  @GetMapping
-  public ResponseEntity<List<Creature>> getAllCreatures() {
-
-    List<Creature> creatures = service.getAllCreatures();
-
-    // Return 200 OK with JSON body
-    return ResponseEntity.ok(creatures);
-  }
-
-  @GetMapping("/{id}")
-  public ResponseEntity<Creature> getCreatureById(@PathVariable Long id) {
-
-    Optional<Creature> maybeCreature = service.getCreatureById(id);
-
-    if (maybeCreature.isEmpty()) {
-      // 404 when id does not exist
-      return ResponseEntity.notFound().build();
+    public CreatureController(CreatureService service) {
+        this.service = service;
     }
 
-    // 200 OK when found
-    return ResponseEntity.ok(maybeCreature.get());
-  }
+    // GET /api/creatures
+    @GetMapping
+    public ResponseEntity<List<CreatureResponse>> getAllCreatures(
+            @RequestParam(defaultValue = "false") boolean includeRemoved) {
+        return ResponseEntity.ok(service.getAllCreatures(includeRemoved));
+    }
 
-//   @PostMapping
-//   public ResponseEntity<CreatureResponse> create(@Valid @RequestBody CreatureRequest req) {
-//   CreatureResponse created = service.createCreature(req);
+    // GET /api/creatures/{id}
+    @GetMapping("/{id}")
+    public ResponseEntity<CreatureResponse> getCreatureById(@PathVariable Long id) {
+        return ResponseEntity.ok(service.getCreatureById(id));
+    }
 
-//   // Option A: return 201 Created (recommended) with a response body
-//   // Option B: return 200 OK with a response body
+    // POST /api/creatures
+    @PostMapping
+    public ResponseEntity<CreatureResponse> create(@Valid @RequestBody CreatureRequest req) {
+        return ResponseEntity.status(201).body(service.createCreature(req));
+    }
 
-//   return ResponseEntity.status(201).body(created);
-// }
+    // DELETE /api/creatures/{id} — soft delete, record is never erased
+    @DeleteMapping("/{id}")
+    public ResponseEntity<CreatureResponse> remove(@PathVariable Long id) {
+        return ResponseEntity.ok(service.removeCreature(id));
+    }
+
+    // PUT /api/creatures/{id}/name
+    @PutMapping("/{id}/name")
+    public ResponseEntity<CreatureResponse> updateName(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateNameRequest req) {
+        return ResponseEntity.ok(service.updateName(id, req));
+    }
 }

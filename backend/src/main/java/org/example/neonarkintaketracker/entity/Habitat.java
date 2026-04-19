@@ -10,6 +10,8 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@ToString(exclude = "creatures")
+@EqualsAndHashCode(exclude = "creatures")
 @Entity
 @Table(name = "habitats")
 public class Habitat {
