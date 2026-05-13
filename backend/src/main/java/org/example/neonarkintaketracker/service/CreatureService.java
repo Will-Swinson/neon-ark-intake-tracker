@@ -3,6 +3,7 @@ package org.example.neonarkintaketracker.service;
 import org.example.neonarkintaketracker.dto.CreatureRequest;
 import org.example.neonarkintaketracker.dto.CreatureResponse;
 import org.example.neonarkintaketracker.dto.HabitatResponse;
+import org.example.neonarkintaketracker.dto.RenameResponse;
 import org.example.neonarkintaketracker.dto.UpdateNameRequest;
 import org.example.neonarkintaketracker.entity.Creature;
 import org.example.neonarkintaketracker.entity.Habitat;
@@ -14,6 +15,11 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Business logic for creature management: list, view, create, rename, and soft-delete.
+ * Soft delete sets removedAt rather than erasing the row, preserving full history.
+ * Status (ACTIVE / REMOVED) is derived from removedAt at response-mapping time.
+ */
 @Service
 public class CreatureService {
 
@@ -63,7 +69,8 @@ public class CreatureService {
                 .orElseThrow(() -> new NotFoundException("Creature with id " + id + " not found"));
 
         if (creature.getRemovedAt() != null) {
-            return toResponse(creature); // already removed, idempotent
+            // Already removed — return current state without modifying the record (idempotent).
+            return toResponse(creature);
         }
 
         creature.setRemovedAt(LocalDateTime.now());
@@ -71,12 +78,20 @@ public class CreatureService {
     }
 
     // PUT /api/creatures/{id}/name
-    public CreatureResponse updateName(Long id, UpdateNameRequest req) {
+    public RenameResponse updateName(Long id, UpdateNameRequest req) {
         Creature creature = creatureRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Creature with id " + id + " not found"));
 
+        String oldName = creature.getName();
         creature.setName(req.name());
-        return toResponse(creatureRepository.save(creature));
+        Creature saved = creatureRepository.save(creature);
+
+        return new RenameResponse(
+                saved.getId(),
+                oldName,
+                saved.getName(),
+                saved.getHabitat().getLocation()
+        );
     }
 
     private CreatureResponse toResponse(Creature c) {

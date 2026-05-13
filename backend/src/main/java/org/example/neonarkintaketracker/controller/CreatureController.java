@@ -2,6 +2,7 @@ package org.example.neonarkintaketracker.controller;
 
 import org.example.neonarkintaketracker.dto.CreatureRequest;
 import org.example.neonarkintaketracker.dto.CreatureResponse;
+import org.example.neonarkintaketracker.dto.RenameResponse;
 import org.example.neonarkintaketracker.dto.UpdateNameRequest;
 import org.example.neonarkintaketracker.service.CreatureService;
 import org.springframework.http.ResponseEntity;
@@ -10,6 +11,11 @@ import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
 import java.util.List;
 
+/**
+ * Core CRUD controller for creature management (CLI menu options 1–5).
+ * All destructive operations (delete, rename) are intentionally non-reversible
+ * from this layer — soft delete is used; history is always preserved.
+ */
 @RestController
 @RequestMapping("/api/creatures")
 public class CreatureController {
@@ -47,7 +53,7 @@ public class CreatureController {
 
     // PUT /api/creatures/{id}/name
     @PutMapping("/{id}/name")
-    public ResponseEntity<CreatureResponse> updateName(
+    public ResponseEntity<RenameResponse> updateName(
             @PathVariable Long id,
             @Valid @RequestBody UpdateNameRequest req) {
         return ResponseEntity.ok(service.updateName(id, req));
